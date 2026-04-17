@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏞 奔赴山海 · 旅行计划</title>
+<style>
+  :root {
+    /* ── 子豪 VI 标准色 1.4 ── */
+    --nio-blue:    #007AFF;   /* 蔚来蓝（高饱和/Logo）*/
+    --nio-blue-lo: #4A90E2;   /* 蔚来蓝（低饱和/空间）*/
+    --teal:        #00BEBE;   /* Teal CTA / 重点突出 */
+    --twilight:    #00263C;   /* Twilight Teal 暮色青蓝 */
+    --tonal-teal:  #004B64;   /* Tonal Teal 深青蓝 */
+    --soft-blue:   #E8F4FD;   /* Soft Blue 柔蓝背景 */
+    --tonal-blue:  #66B2FF;   /* Tonal Blue 色调蓝 */
+    --glowing-red: #FF2D55;   /* Glowing Red 亮红 */
+    --cool-grey:   #DCDCDE;   /* Cool Grey 高级灰 */
+
+    /* ── 语义映射 ── */
+    --sea:            var(--nio-blue);
+    --sea-dark:       var(--tonal-teal);
+    --sea-light:      var(--soft-blue);
+    --mountain:       var(--teal);
+    --mountain-dark:  #007A7A;
+    --mountain-light: #D9F4F4;
+    --gold:           var(--glowing-red);
+    --gold-light:     #FFE8EC;
+    --purple:         var(--twilight);
+    --purple-light:   #E5EEF3;
+    --bg:   #F7FAFC;
+    --card: #FFFFFF;
+    --text: var(--twilight);
+    --muted: #5A7A90;
+    --border: var(--cool-grey);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'PingFang SC','Microsoft YaHei',sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #00263C 0%, #004B64 40%, #007AFF 100%);
+    padding: 48px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-emoji { font-size: 56px; display: block; margin-bottom: 12px; }
+  .hero h1 { font-size: 2.4rem; font-weight: 800; color: #fff; letter-spacing: 4px; margin-bottom: 8px; }
+  .hero-sub { color: #66B2FF; font-size: 1rem; line-height: 1.8; max-width: 600px; margin: 0 auto 20px; }
+  .hero-dates { display: inline-flex; gap: 8px; align-items: center; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); border-radius: 100px; padding: 8px 20px; color: #fff; font-size: 0.9rem; backdrop-filter: blur(4px); }
+
+  /* ── TABS ── */
+  .tab-bar {
+    display: flex; gap: 0; overflow-x: auto; background: #fff;
+    border-bottom: 2px solid var(--border); position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .tab-bar::-webkit-scrollbar { height: 0; }
+  .tab-btn {
+    flex: none; padding: 14px 22px; border: none; background: none; cursor: pointer;
+    font-size: 0.9rem; font-weight: 600; color: var(--muted); white-space: nowrap;
+    border-bottom: 3px solid transparent; margin-bottom: -2px; transition: all .2s;
+  }
+  .tab-btn.active { color: var(--nio-blue); border-bottom-color: var(--nio-blue); }
+  .tab-btn:hover:not(.active) { color: var(--text); background: var(--bg); }
+
+  /* ── PANELS ── */
+  .panel { display: none; padding: 28px 20px; max-width: 900px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ── SECTION TITLE ── */
+  .section-title {
+    font-size: 1.3rem; font-weight: 800; color: var(--text);
+    display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 2px; background: linear-gradient(90deg, var(--border), transparent); }
+
+  /* ── OVERVIEW TABLE ── */
+  .overview-table { width: 100%; border-collapse: collapse; border-radius: var(--radius); overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .overview-table th { background: linear-gradient(135deg, var(--sea-dark), var(--sea)); color: #fff; padding: 12px 14px; font-size: 0.85rem; font-weight: 700; text-align: left; }
+  .overview-table td { padding: 11px 14px; font-size: 0.88rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .overview-table tr:last-child td { border-bottom: none; }
+  .overview-table tr:nth-child(even) td { background: var(--soft-blue); }
+  .overview-table td[contenteditable="true"]:focus { background: var(--soft-blue); outline: 2px solid var(--nio-blue); border-radius: 4px; }
+  .tag-my { background: var(--sea-light); color: var(--sea-dark); padding: 3px 10px; border-radius: 100px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+  .tag-cn { background: var(--mountain-light); color: var(--mountain-dark); padding: 3px 10px; border-radius: 100px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+  .tag-transit { background: var(--purple-light); color: var(--purple); padding: 3px 10px; border-radius: 100px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+
+  /* ── DAY CARDS ── */
+  .day-card { background: var(--card); border-radius: var(--radius); box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-bottom: 18px; overflow: hidden; border: 1px solid var(--border); }
+  .day-header {
+    display: flex; align-items: center; gap: 14px; padding: 16px 20px; cursor: pointer;
+    user-select: none; transition: background .15s;
+  }
+  .day-header:hover { background: var(--soft-blue); }
+  .day-num { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.1rem; color: #fff; flex-shrink: 0; }
+  .day-num.sea { background: linear-gradient(135deg, var(--sea), var(--sea-dark)); }
+  .day-num.mountain { background: linear-gradient(135deg, var(--mountain), var(--mountain-dark)); }
+  .day-num.transit { background: linear-gradient(135deg, var(--tonal-teal), var(--twilight)); }
+  .day-title { flex: 1; }
+  .day-title h3 { font-size: 1rem; font-weight: 700; }
+  .day-title span { font-size: 0.8rem; color: var(--muted); }
+  .day-chevron { color: var(--muted); font-size: 1.1rem; transition: transform .25s; }
+  .day-card.open .day-chevron { transform: rotate(180deg); }
+  .day-body { display: none; padding: 0 20px 18px; }
+  .day-card.open .day-body { display: block; }
+
+  .time-item { display: flex; gap: 12px; margin-bottom: 14px; }
+  .time-badge { flex-shrink: 0; width: 56px; text-align: center; }
+  .time-badge span { display: inline-block; padding: 4px 8px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; }
+  .time-badge .am    { background: #E8F4FD; color: #004B64; }
+  .time-badge .pm    { background: #D9ECFF; color: #007AFF; }
+  .time-badge .eve   { background: #D9F4F4; color: #007A7A; }
+  .time-badge .night { background: #E5EEF3; color: #00263C; }
+  .time-badge .hotel { background: #D9F4F4; color: #007A7A; }
+  .time-badge .allday { background: #E8F4FD; color: #004B64; }
+  .time-content { flex: 1; font-size: 0.9rem; line-height: 1.65; color: var(--text); }
+  .time-content[contenteditable="true"] { min-height: 24px; padding: 4px 8px; border-radius: 6px; }
+  .time-content[contenteditable="true"]:focus { background: var(--soft-blue); outline: 2px solid var(--nio-blue); }
+  .highlight { color: var(--nio-blue); font-weight: 600; }
+  .highlight-m { color: var(--teal); font-weight: 600; }
+  .must-eat { background: #FFE8EC; border: 1px solid #FFB3C1; border-radius: 6px; padding: 4px 10px; font-size: 0.82rem; display: inline-block; margin-top: 4px; color: #CC0033; }
+
+  /* ── NOTES ── */
+  .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .note-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .note-card h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+  .note-item { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px; font-size: 0.85rem; line-height: 1.6; }
+  .note-item input[type=checkbox] { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--nio-blue); cursor: pointer; }
+  .note-item label { cursor: pointer; }
+  .note-item label.checked { text-decoration: line-through; color: var(--muted); }
+
+  /* ── WEATHER ── */
+  .weather-grid { display: grid; gap: 16px; }
+  .weather-card { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+  .weather-card .dest { font-size: 1rem; font-weight: 800; margin-bottom: 6px; }
+  .weather-card .climate { font-size: 0.85rem; color: var(--muted); margin-bottom: 12px; line-height: 1.6; }
+  .clothing-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .clothing-tag { background: var(--sea-light); color: var(--sea-dark); padding: 4px 12px; border-radius: 100px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .clothing-tag.mountain { background: var(--mountain-light); color: var(--mountain-dark); }
+  .clothing-tag.neutral { background: var(--purple-light); color: var(--tonal-teal); }
+  .add-btn { border: 2px dashed var(--border); background: none; border-radius: 100px; padding: 4px 12px; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
+  .add-btn:hover { border-color: var(--sea); color: var(--sea-dark); }
+
+  /* ── BUDGET ── */
+  .budget-wrap { background: var(--card); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+  .budget-header { background: linear-gradient(135deg, var(--twilight), var(--tonal-teal)); padding: 16px 20px; }
+  .budget-header h3 { color: #fff; font-size: 1rem; font-weight: 700; }
+  .budget-table { width: 100%; border-collapse: collapse; }
+  .budget-table th { background: var(--soft-blue); padding: 11px 16px; font-size: 0.82rem; font-weight: 700; color: var(--tonal-teal); text-align: left; border-bottom: 1px solid var(--border); }
+  .budget-table td { padding: 11px 16px; font-size: 0.88rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .budget-table tr:last-child td { border-bottom: none; }
+  .budget-table .cat-label { font-weight: 700; color: var(--text); }
+  .budget-table .amount { font-weight: 700; color: var(--sea-dark); font-variant-numeric: tabular-nums; }
+  .budget-table .amount input { width: 90px; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; font-size: 0.88rem; font-weight: 700; color: var(--nio-blue); text-align: right; }
+  .budget-table .amount input:focus { outline: 2px solid var(--nio-blue); border-color: transparent; }
+  .budget-table tr:hover td { background: var(--soft-blue); }
+  .budget-total-row td { background: linear-gradient(135deg, var(--soft-blue), #D9ECFF); font-weight: 800; font-size: 1rem; }
+  .budget-total-row .total-num { color: var(--nio-blue); font-size: 1.2rem; }
+  .budget-note { font-size: 0.78rem; color: var(--muted); }
+  .budget-summary { padding: 16px 20px; border-top: 2px solid var(--border); background: var(--soft-blue); }
+  .budget-summary-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+  .budget-stat { text-align: center; }
+  .budget-stat .num { font-size: 1.2rem; font-weight: 800; color: var(--nio-blue); }
+  .budget-stat .lbl { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── FLIGHT INFO BANNER ── */
+  .flight-banner { background: linear-gradient(135deg, #00263C, #004B64); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; color: #fff; font-size: 0.82rem; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .flight-item { display: flex; align-items: center; gap: 5px; background: rgba(255,255,255,0.12); border-radius: 6px; padding: 4px 10px; }
+
+  /* ── EDIT HINT ── */
+  .edit-hint { background: var(--soft-blue); border: 1px solid var(--tonal-blue); border-radius: 10px; padding: 10px 16px; font-size: 0.82rem; color: var(--tonal-teal); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .progress-bar { height: 8px; background: var(--border); border-radius: 100px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--sea), var(--mountain)); transition: width .4s; }
+
+  /* ── VERSION MANAGER ── */
+  .ver-fab {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+  }
+  .ver-btn-main {
+    width: 52px; height: 52px; border-radius: 50%; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--tonal-teal), var(--nio-blue));
+    color: #fff; font-size: 1.4rem; box-shadow: 0 4px 16px rgba(0,122,255,0.35);
+    transition: transform .2s, box-shadow .2s; display: flex; align-items: center; justify-content: center;
+  }
+  .ver-btn-main:hover { transform: scale(1.08); box-shadow: 0 6px 20px rgba(0,122,255,0.45); }
+  .ver-panel {
+    background: #fff; border-radius: 16px; border: 1px solid var(--border);
+    box-shadow: 0 8px 32px rgba(0,38,60,0.15); width: 300px; overflow: hidden;
+    display: none; animation: fadeUp .2s ease;
+  }
+  .ver-panel.open { display: block; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform: none; } }
+  .ver-panel-header {
+    background: linear-gradient(135deg, var(--twilight), var(--tonal-teal));
+    padding: 12px 16px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .ver-panel-header span { color: #fff; font-weight: 700; font-size: 0.9rem; }
+  .ver-save-btn {
+    background: var(--nio-blue); color: #fff; border: none; border-radius: 8px;
+    padding: 6px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    transition: background .15s;
+  }
+  .ver-save-btn:hover { background: var(--tonal-teal); }
+  .ver-list { max-height: 260px; overflow-y: auto; }
+  .ver-item {
+    display: flex; align-items: center; gap: 10px; padding: 11px 16px;
+    border-bottom: 1px solid var(--border); transition: background .15s;
+  }
+  .ver-item:last-child { border-bottom: none; }
+  .ver-item:hover { background: var(--soft-blue); }
+  .ver-item-info { flex: 1; min-width: 0; }
+  .ver-item-name { font-size: 0.85rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ver-item-time { font-size: 0.75rem; color: var(--muted); }
+  .ver-actions { display: flex; gap: 6px; }
+  .ver-restore-btn {
+    background: var(--soft-blue); color: var(--nio-blue); border: none; border-radius: 6px;
+    padding: 4px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .ver-restore-btn:hover { background: var(--nio-blue); color: #fff; }
+  .ver-del-btn {
+    background: #FFE8EC; color: var(--glowing-red); border: none; border-radius: 6px;
+    padding: 4px 8px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+  .ver-del-btn:hover { background: var(--glowing-red); color: #fff; }
+  .ver-empty { padding: 20px 16px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+  .ver-count { font-size: 0.75rem; color: var(--muted); padding: 8px 16px; border-top: 1px solid var(--border); text-align: center; }
+  .ver-toast {
+    position: fixed; bottom: 88px; right: 24px; z-index: 9999;
+    background: var(--twilight); color: #fff; padding: 10px 18px; border-radius: 10px;
+    font-size: 0.85rem; font-weight: 600; opacity: 0; transition: opacity .3s;
+    pointer-events: none; box-shadow: 0 4px 16px rgba(0,38,60,0.25);
+  }
+  .ver-toast.show { opacity: 1; }
+
+  /* ── MOBILE ── */
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.8rem; }
+    .tab-btn { padding: 12px 14px; font-size: 0.82rem; }
+    .panel { padding: 18px 14px; }
+    .notes-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <span class="hero-emoji">🏞️</span>
+  <h1>奔赴山海</h1>
+  <p class="hero-sub">
+    山海皆可赴，相逢皆如愿。<br>
+    槟城榴莲香甜 · 仙本那碧海蓝天 · 川西日照金山
+  </p>
+  <div class="hero-dates">
+    📅 &nbsp;<span contenteditable="true">2025年5月7日</span>&nbsp;—&nbsp;<span contenteditable="true">5月18日</span>，共12天
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('overview',this)">📋 行程总览</button>
+  <button class="tab-btn" onclick="switchTab('days',this)">🗺️ 每日详情</button>
+  <button class="tab-btn" onclick="switchTab('notes',this)">📌 注意事项</button>
+  <button class="tab-btn" onclick="switchTab('weather',this)">🌤️ 天气衣着</button>
+  <button class="tab-btn" onclick="switchTab('budget',this)">💰 预算分析</button>
+</div>
+
+<!-- ════════════ PANEL 1: OVERVIEW ════════════ -->
+<div id="panel-overview" class="panel active">
+  <div class="edit-hint">✏️ 所有带下划线的文字均可直接点击编辑</div>
+
+  <div class="section-title">📅 行程总览</div>
+  <table class="overview-table">
+    <thead>
+      <tr>
+        <th>日期</th>
+        <th>行程路线</th>
+        <th>核心亮点</th>
+        <th>住宿地</th>
+        <th>区域</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td contenteditable="true">5.7（周四）</td>
+        <td contenteditable="true">常州→上海</td>
+        <td contenteditable="true">下午上海城区游，晚抵机场</td>
+        <td contenteditable="true">浦东机场旁</td>
+        <td><span class="tag-transit">过渡</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.8（周五）</td>
+        <td contenteditable="true">上海→槟城</td>
+        <td contenteditable="true">飞行抵达、老城初体验</td>
+        <td contenteditable="true">槟城乔治市</td>
+        <td><span class="tag-my">马来西亚</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.9（周六）</td>
+        <td contenteditable="true">槟城深度游</td>
+        <td contenteditable="true">老城人文、地道美食</td>
+        <td contenteditable="true">槟城乔治市</td>
+        <td><span class="tag-my">马来西亚</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.10（周日）</td>
+        <td contenteditable="true">槟城→吉隆坡</td>
+        <td contenteditable="true">都市地标、南洋烟火</td>
+        <td contenteditable="true">吉隆坡市中心</td>
+        <td><span class="tag-my">马来西亚</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.11（周一）</td>
+        <td contenteditable="true">吉隆坡市区游</td>
+        <td contenteditable="true">多元宗教文化、都市风光</td>
+        <td contenteditable="true">吉隆坡市中心</td>
+        <td><span class="tag-my">马来西亚</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.12（周二）</td>
+        <td contenteditable="true">吉隆坡→仙本那</td>
+        <td contenteditable="true">奔赴海岛、海鲜初尝</td>
+        <td contenteditable="true">仙本那镇</td>
+        <td><span class="tag-my">马来西亚</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.13（周三）</td>
+        <td contenteditable="true">跳岛游（马达京线）</td>
+        <td contenteditable="true">拖尾沙滩、海底景观</td>
+        <td contenteditable="true">仙本那镇</td>
+        <td><span class="tag-my">马来西亚</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.14（周四）</td>
+        <td contenteditable="true">跳岛游（马布岛+卡帕莱）</td>
+        <td contenteditable="true">水屋风光、浮潜秘境</td>
+        <td contenteditable="true">仙本那镇</td>
+        <td><span class="tag-my">马来西亚</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.15（周五）</td>
+        <td contenteditable="true">仙本那→吉隆坡→成都</td>
+        <td contenteditable="true">跨国转机、衔接川西</td>
+        <td contenteditable="true">成都天府机场旁</td>
+        <td><span class="tag-transit">过渡</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.16（周六）</td>
+        <td contenteditable="true">成都→四姑娘山</td>
+        <td contenteditable="true">高原风光、雪山草甸</td>
+        <td contenteditable="true">四姑娘山镇</td>
+        <td><span class="tag-cn">川西</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.17（周日）</td>
+        <td contenteditable="true">四姑娘山→成都</td>
+        <td contenteditable="true">高原徒步、成都烟火</td>
+        <td contenteditable="true">成都市区</td>
+        <td><span class="tag-cn">川西</span></td>
+      </tr>
+      <tr>
+        <td contenteditable="true">5.18（周一）</td>
+        <td contenteditable="true">成都→常州</td>
+        <td contenteditable="true">行程收尾、平安返程</td>
+        <td contenteditable="true">无（返程）</td>
+        <td><span class="tag-transit">返程</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <br>
+  <div class="section-title" style="margin-top:8px">✈️ 关键航班信息</div>
+  <div class="flight-banner">
+    <div class="flight-item">✈ <span contenteditable="true">MH387 上海→槟城 08:00-13:30</span></div>
+    <div class="flight-item">✈ <span contenteditable="true">AK6133 槟城→吉隆坡 09:00-10:05</span></div>
+    <div class="flight-item">✈ <span contenteditable="true">AK5747 吉隆坡→斗湖 07:00-09:50</span></div>
+    <div class="flight-item">✈ <span contenteditable="true">AK5748 斗湖→吉隆坡 10:50-13:40</span></div>
+    <div class="flight-item">✈ <span contenteditable="true">AK185 吉隆坡→成都 16:00-20:30</span></div>
+    <div class="flight-item">✈ <span contenteditable="true">3U8991 成都→常州 14:00-16:10</span></div>
+  </div>
+</div>
+
+<!-- ════════════ PANEL 2: DAYS ════════════ -->
+<div id="panel-days" class="panel">
+  <div class="edit-hint">✏️ 点击任意行程文字即可编辑；点击标题栏展开/收起</div>
+
+  <!-- Day0 -->
+  <div class="day-card open">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num transit">D0</div>
+      <div class="day-title">
+        <h3>5月7日（周四）常州 → 上海</h3>
+        <span>出发日 · 上海过夜</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="pm">下午</span></div><div class="time-content" contenteditable="true">常州出发前往上海，游览<span class="highlight">上海城区</span>（外滩、陆家嘴、南京路），感受魔都风情</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">前往浦东国际机场，办理次日早航班值机、行李托运，休息备战</div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">浦东机场旁酒店（方便次日早起赶航班）</div></div>
+    </div>
+  </div>
+
+  <!-- Day1 -->
+  <div class="day-card open">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num sea">D1</div>
+      <div class="day-title">
+        <h3>5月8日（周五）上海 → 槟城</h3>
+        <span>🇲🇾 马来西亚 · 乔治市初体验</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="am">上午</span></div><div class="time-content" contenteditable="true">上海浦东/虹桥机场飞槟城（建议航班：<span class="highlight">MH387 08:00-13:30</span>，直飞约4.5h；无直飞可选深圳/广州转机）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">下午</span></div><div class="time-content" contenteditable="true">抵达槟城国际机场，Grab打车至乔治市酒店（约20min），办理入住后休整，缓解飞行疲劳</div></div>
+      <div class="time-item"><div class="time-badge"><span class="eve">傍晚</span></div><div class="time-content" contenteditable="true"><span class="highlight">乔治市壁画街</span>打卡（寻找网红涂鸦）、<span class="highlight">姓氏桥</span>看绝美日落，感受老城慢时光</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">汕头街夜市觅食<br><span class="must-eat">🍜 必吃：天皇鸡脚 · 粿条汤 · 四果汤</span></div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">乔治市爱情巷附近民宿/酒店（约250-400元/晚，出行便利，靠近夜市）</div></div>
+    </div>
+  </div>
+
+  <!-- Day2 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num sea">D2</div>
+      <div class="day-title">
+        <h3>5月9日（周六）槟城深度游</h3>
+        <span>🇲🇾 升旗山 · 极乐寺 · 蓝屋</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="am">上午</span></div><div class="time-content" contenteditable="true"><span class="highlight">升旗山</span>（乘缆车登顶，俯瞰槟城全景，避开午后高温）、<span class="highlight">极乐寺</span>（东南亚最大华人寺庙，感受宗教文化）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">中午</span></div><div class="time-content" contenteditable="true">多春茶室打卡<br><span class="must-eat">☕ 必点：炭烤面包 · 半熟蛋 · 白咖啡（地道槟城早餐风味）</span></div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">下午</span></div><div class="time-content" contenteditable="true"><span class="highlight">蓝屋</span>（张弼士故居，感受百年侨商底蕴）、<span class="highlight">侨生博物馆</span>（深入了解娘惹文化，看特色服饰与建筑）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">Kimberley Street夜市<br><span class="must-eat">🍢 必吃：沙爹 · 椰浆饭 · 榴莲甜品</span></div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">同前（乔治市核心区域，方便出行）</div></div>
+    </div>
+  </div>
+
+  <!-- Day3 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num sea">D3</div>
+      <div class="day-title">
+        <h3>5月10日（周日）槟城 → 吉隆坡</h3>
+        <span>🇲🇾 双子塔 · 阿罗街夜市</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="am">上午</span></div><div class="time-content" contenteditable="true">退房，槟城机场飞吉隆坡（航班：<span class="highlight">AK6133 09:00-10:05</span>，约1h，提前1h抵达机场）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">中午</span></div><div class="time-content" contenteditable="true">抵达吉隆坡，入住武吉免登/双子塔附近酒店，简单休整后吃午餐</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">下午</span></div><div class="time-content" contenteditable="true"><span class="highlight">双子塔 KLCC</span>（登顶俯瞰都市全景，拍网红打卡照）、<span class="highlight">城中城公园</span>（拍双子塔倒影，休闲散步）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">阿罗街夜市觅食<br><span class="must-eat">🍗 必吃：烤鸡翅 · 沙爹串 · 福建面</span></div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">吉隆坡市中心酒店（约300-500元/晚，兼顾便利与舒适度）</div></div>
+    </div>
+  </div>
+
+  <!-- Day4 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num sea">D4</div>
+      <div class="day-title">
+        <h3>5月11日（周一）吉隆坡市区游</h3>
+        <span>🇲🇾 清真寺 · 黑风洞 · 茨厂街</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="am">上午</span></div><div class="time-content" contenteditable="true"><span class="highlight">国家清真寺</span>（需穿长袖长裤，感受伊斯兰建筑之美）、<span class="highlight">独立广场</span>、<span class="highlight">苏丹阿都沙末大厦</span>（吉隆坡地标，拍复古大片）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">中午</span></div><div class="time-content" contenteditable="true">十号胡同打卡<br><span class="must-eat">🦴 必吃：肉骨茶 · 叻沙</span></div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">下午</span></div><div class="time-content" contenteditable="true"><span class="highlight">中央艺术坊</span>（选购手信、蜡染制品）、<span class="highlight">黑风洞</span>（爬彩虹阶梯，感受印度教文化，建议穿舒适鞋子）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true"><span class="highlight">茨厂街（唐人街）</span>闲逛<br><span class="must-eat">🍈 必吃：猫山王榴莲，感受吉隆坡华人风情</span></div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">同前（市中心酒店，方便次日赶飞机）</div></div>
+    </div>
+  </div>
+
+  <!-- Day5 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num sea">D5</div>
+      <div class="day-title">
+        <h3>5月12日（周二）吉隆坡 → 仙本那</h3>
+        <span>🇲🇾 海岛出发 · 海鲜盛宴</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="am">上午</span></div><div class="time-content" contenteditable="true">吉隆坡飞斗湖（航班：<span class="highlight">AK5747 07:00-09:50</span>，约2h50min，提前1.5h抵达机场）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">中午</span></div><div class="time-content" contenteditable="true">斗湖机场拼车至仙本那镇（约1.5h，40元/人，提前约好拼车，避免排队）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">下午</span></div><div class="time-content" contenteditable="true">入住酒店，休整后预订次日跳岛游（选择正规潜店，确认行程细节与安全保障）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">仙本那海鲜市场选购海鲜，找餐馆代加工<br><span class="must-eat">🦞 必吃：老虎虾 · 螃蟹 · 石斑鱼（平价海鲜盛宴）</span></div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">仙本那镇酒店（约250-400元/晚，靠近海鲜市场与码头）</div></div>
+    </div>
+  </div>
+
+  <!-- Day6 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num sea">D6</div>
+      <div class="day-title">
+        <h3>5月13日（周三）跳岛游（马达京线）</h3>
+        <span>🏝️ 拖尾沙滩 · 浮潜 · 海龟</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="allday">全天</span></div><div class="time-content" contenteditable="true">跟随潜店跳岛（含早餐+午餐），依次打卡：<br>
+        • <span class="highlight">马达京岛</span>：绝美拖尾沙滩，退潮时可漫步<br>
+        • <span class="highlight">汀巴汀巴岛</span>：浮潜/深潜，水下景观绝佳<br>
+        • <span class="highlight">邦邦岛</span>：海龟保育区，有机会看到野生海龟</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">返回镇上，休整身体，清洗浮潜装备，准备次日行程</div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">同前（仙本那镇酒店）</div></div>
+    </div>
+  </div>
+
+  <!-- Day7 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num sea">D7</div>
+      <div class="day-title">
+        <h3>5月14日（周四）跳岛游（马布岛+卡帕莱）</h3>
+        <span>🏝️ 水屋风光 · 玻璃海浮潜</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="allday">全天</span></div><div class="time-content" contenteditable="true">跟随潜店跳岛（含早餐+午餐），打卡：<br>
+        • <span class="highlight">马布岛</span>：水上村落与奢华水屋并存，浮潜看热带鱼群<br>
+        • <span class="highlight">卡帕莱岛</span>：绝美水上木屋，玻璃海浮潜，拍网红水屋大片<br>
+        沉浸式感受海岛秘境</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">返回镇上，休闲放松，品尝本地小吃，缓解跳岛疲劳，整理海岛游玩物品</div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">同前（仙本那镇酒店）</div></div>
+    </div>
+  </div>
+
+  <!-- Day8 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num transit">D8</div>
+      <div class="day-title">
+        <h3>5月15日（周五）仙本那 → 吉隆坡 → 成都</h3>
+        <span>✈️ 跨国转机 · 衔接川西</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="am">上午</span></div><div class="time-content" contenteditable="true">仙本那拼车至斗湖机场（约1.5h，提前预留充足时间，避免误机），办理登机手续</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">中午</span></div><div class="time-content" contenteditable="true">斗湖飞吉隆坡（建议航班：<span class="highlight">AK5748 10:50-13:40</span>，约2h50min），抵达后转机休息，可简单用餐补充能量</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">下午</span></div><div class="time-content" contenteditable="true">吉隆坡转机飞成都（建议航班：<span class="highlight">AK185 16:00-20:30</span>，约4h，预留充足转机时间≥2h）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">抵达成都天府机场，Grab打车至市区酒店，办理入住后休整，可就近吃简餐</div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">成都市区酒店（约250-400元/晚，靠近租车点，方便次日取车）</div></div>
+    </div>
+  </div>
+
+  <!-- Day9 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num mountain">D9</div>
+      <div class="day-title">
+        <h3>5月16日（周六）成都 → 四姑娘山</h3>
+        <span>⛰️ 高原风光 · 雪山草甸</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="am">上午</span></div><div class="time-content" contenteditable="true">前往租车点取车（优先选<span class="highlight-m">SUV约200元/天</span>，提前买全险），自驾至四姑娘山（约3.5-4h，途经巴朗山，注意弯道行车安全）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">中午</span></div><div class="time-content" contenteditable="true">途经卧龙/巴朗山附近餐馆吃简餐，稍作休整，慢慢适应高原气候，避免剧烈运动</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">下午</span></div><div class="time-content" contenteditable="true">抵达四姑娘山，办理入园手续，游览<span class="highlight-m">双桥沟</span>（乘观光车，依次打卡红杉林、布达拉峰、四姑娜措、人参果坪，欣赏雪山草甸风光）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">抵达四姑娘山镇<br><span class="must-eat">🫕 必吃：藏式火锅（人均约80元），早点休息适应海拔，避免高反</span></div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">四姑娘山镇藏式民宿/酒店（约300-500元/晚，保暖性好，方便次日进山）</div></div>
+    </div>
+  </div>
+
+  <!-- Day10 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num mountain">D10</div>
+      <div class="day-title">
+        <h3>5月17日（周日）四姑娘山 → 成都</h3>
+        <span>⛰️ 长坪沟徒步 · 成都烟火</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="am">上午</span></div><div class="time-content" contenteditable="true">游览<span class="highlight-m">长坪沟</span>（可选择徒步或骑马，打卡喇嘛寺、枯树滩、木骡子，深入感受高原原生态美景，量力而行，避免高反）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">中午</span></div><div class="time-content" contenteditable="true">沟内简餐，补充能量，休息片刻后准备返程</div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">下午</span></div><div class="time-content" contenteditable="true">自驾返程成都（约4h，途经巴朗山时谨慎驾驶），抵达后还车，办理市区酒店入住</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">前往成都市区（春熙路/太古里）<br><span class="must-eat">🌶️ 必吃：火锅/川菜，感受成都烟火气，放松身心</span></div></div>
+      <div class="time-item"><div class="time-badge"><span class="hotel">住宿</span></div><div class="time-content" contenteditable="true">成都市区酒店</div></div>
+    </div>
+  </div>
+
+  <!-- Day11 -->
+  <div class="day-card">
+    <div class="day-header" onclick="toggleDay(this)">
+      <div class="day-num transit">D11</div>
+      <div class="day-title">
+        <h3>5月18日（周一）成都 → 常州</h3>
+        <span>🏠 行程收尾 · 平安返程</span>
+      </div>
+      <span class="day-chevron">▼</span>
+    </div>
+    <div class="day-body">
+      <div class="time-item"><div class="time-badge"><span class="am">上午</span></div><div class="time-content" contenteditable="true">酒店退房，整理行李，根据航班时间合理安排出行<br><span class="must-eat">🎁 伴手礼：火锅底料 · 张飞牛肉 · 郫县豆瓣</span></div></div>
+      <div class="time-item"><div class="time-badge"><span class="pm">下午</span></div><div class="time-content" contenteditable="true">成都双流/天府机场飞常州（航班：<span class="highlight">3U8991 14:00-16:10</span>，约2h10min，提前1.5h抵达机场，办理登机手续）</div></div>
+      <div class="time-item"><div class="time-badge"><span class="night">晚上</span></div><div class="time-content" contenteditable="true">抵达常州，行程圆满结束，平安返程 🎉</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ PANEL 3: NOTES ════════════ -->
+<div id="panel-notes" class="panel">
+  <div class="edit-hint">✏️ 可勾选已完成项目，文字内容可编辑</div>
+
+  <div class="notes-grid">
+    <!-- 签证 -->
+    <div class="note-card">
+      <h4>🪪 签证与证件</h4>
+      <div class="note-item"><input type="checkbox" id="v1" onchange="toggleCheck(this)"><label for="v1">护照（有效期≥6个月）</label></div>
+      <div class="note-item"><input type="checkbox" id="v2" onchange="toggleCheck(this)"><label for="v2">马来西亚对中国公民免签30天</label></div>
+      <div class="note-item"><input type="checkbox" id="v3" onchange="toggleCheck(this)"><label for="v3">电子入境卡MDAC（提前3天填写）</label></div>
+      <div class="note-item"><input type="checkbox" id="v4" onchange="toggleCheck(this)"><label for="v4">往返机票订单打印/截图</label></div>
+      <div class="note-item"><input type="checkbox" id="v5" onchange="toggleCheck(this)"><label for="v5">酒店预订单截图</label></div>
+      <div class="note-item"><input type="checkbox" id="v6" onchange="toggleCheck(this)"><label for="v6">驾照（租车专用）</label></div>
+      <div class="note-item"><input type="checkbox" id="v7" onchange="toggleCheck(this)"><label for="v7">银行卡/少量现金</label></div>
+    </div>
+
+    <!-- 交通 -->
+    <div class="note-card">
+      <h4>✈️ 交通出行</h4>
+      <div class="note-item"><input type="checkbox" id="t1" onchange="toggleCheck(this)"><label for="t1">提前1-2个月订机票（亚航/马航促销）</label></div>
+      <div class="note-item"><input type="checkbox" id="t2" onchange="toggleCheck(this)"><label for="t2">5.15吉隆坡转机预留≥2h时间</label></div>
+      <div class="note-item"><input type="checkbox" id="t3" onchange="toggleCheck(this)"><label for="t3">斗湖-仙本那拼车提前预约（40元/人）</label></div>
+      <div class="note-item"><input type="checkbox" id="t4" onchange="toggleCheck(this)"><label for="t4">跳岛游提前1天找正规潜店预订（300-400元/天）</label></div>
+      <div class="note-item"><input type="checkbox" id="t5" onchange="toggleCheck(this)"><label for="t5">成都租车（SUV约200元/天，买全险）</label></div>
+      <div class="note-item"><input type="checkbox" id="t6" onchange="toggleCheck(this)"><label for="t6">巴朗山弯道注意行车安全</label></div>
+    </div>
+
+    <!-- 安全健康 -->
+    <div class="note-card">
+      <h4>🩺 安全与健康</h4>
+      <div class="note-item"><input type="checkbox" id="h1" onchange="toggleCheck(this)"><label for="h1">仙本那浮潜必须穿救生衣</label></div>
+      <div class="note-item"><input type="checkbox" id="h2" onchange="toggleCheck(this)"><label for="h2">不触碰珊瑚、海洋生物</label></div>
+      <div class="note-item"><input type="checkbox" id="h3" onchange="toggleCheck(this)"><label for="h3">四姑娘山海拔3000-3800m，提前吃红景天</label></div>
+      <div class="note-item"><input type="checkbox" id="h4" onchange="toggleCheck(this)"><label for="h4">备氧气瓶/葡萄糖（防高反）</label></div>
+      <div class="note-item"><input type="checkbox" id="h5" onchange="toggleCheck(this)"><label for="h5">肠胃药 · 感冒药 · 晕车药</label></div>
+      <div class="note-item"><input type="checkbox" id="h6" onchange="toggleCheck(this)"><label for="h6">创可贴 · SPF50+防晒霜</label></div>
+      <div class="note-item"><input type="checkbox" id="h7" onchange="toggleCheck(this)"><label for="h7">驱蚊液（马来西亚必备）</label></div>
+    </div>
+
+    <!-- 通讯支付 -->
+    <div class="note-card">
+      <h4>📱 通讯与支付</h4>
+      <div class="note-item"><input type="checkbox" id="c1" onchange="toggleCheck(this)"><label for="c1">购买Celcom电话卡（约50元，7天无限流量）</label></div>
+      <div class="note-item"><input type="checkbox" id="c2" onchange="toggleCheck(this)"><label for="c2">兑换少量马币现金（镇上/小岛常用）</label></div>
+      <div class="note-item"><input type="checkbox" id="c3" onchange="toggleCheck(this)"><label for="c3">Grab打车APP下载安装</label></div>
+      <div class="note-item"><input type="checkbox" id="c4" onchange="toggleCheck(this)"><label for="c4">支付宝在部分店铺可用</label></div>
+      <div class="note-item"><input type="checkbox" id="c5" onchange="toggleCheck(this)"><label for="c5">国内段：手机漫游/国内流量卡</label></div>
+    </div>
+
+    <!-- 其他提醒 -->
+    <div class="note-card">
+      <h4>⏰ 其他提醒</h4>
+      <div class="note-item"><input type="checkbox" id="o1" onchange="toggleCheck(this)"><label for="o1">提前预订酒店/民宿（旺季提前1个月）</label></div>
+      <div class="note-item"><input type="checkbox" id="o2" onchange="toggleCheck(this)"><label for="o2">仙本那跳岛潜店提前锁定</label></div>
+      <div class="note-item"><input type="checkbox" id="o3" onchange="toggleCheck(this)"><label for="o3">马来西亚饮食偏辣偏甜，备肠胃药</label></div>
+      <div class="note-item"><input type="checkbox" id="o4" onchange="toggleCheck(this)"><label for="o4">四姑娘山昼夜温差大，谨防感冒</label></div>
+      <div class="note-item"><input type="checkbox" id="o5" onchange="toggleCheck(this)"><label for="o5">注意财物安全（马来西亚）</label></div>
+    </div>
+
+    <!-- 打包清单 -->
+    <div class="note-card">
+      <h4>🧳 行李打包清单</h4>
+      <div class="note-item"><input type="checkbox" id="p1" onchange="toggleCheck(this)"><label for="p1">防水袋（浮潜/雨天用）</label></div>
+      <div class="note-item"><input type="checkbox" id="p2" onchange="toggleCheck(this)"><label for="p2">水母衣 · 溯溪鞋（仙本那浮潜专用）</label></div>
+      <div class="note-item"><input type="checkbox" id="p3" onchange="toggleCheck(this)"><label for="p3">冲锋衣（防风防水，四姑娘山必备）</label></div>
+      <div class="note-item"><input type="checkbox" id="p4" onchange="toggleCheck(this)"><label for="p4">登山鞋 · 手套</label></div>
+      <div class="note-item"><input type="checkbox" id="p5" onchange="toggleCheck(this)"><label for="p5">遮阳帽 · 墨镜</label></div>
+      <div class="note-item"><input type="checkbox" id="p6" onchange="toggleCheck(this)"><label for="p6">润唇膏（高原干燥必备）</label></div>
+      <div class="note-item"><input type="checkbox" id="p7" onchange="toggleCheck(this)"><label for="p7">雨具（马来西亚午后雷阵雨）</label></div>
+    </div>
+  </div>
+
+  <br>
+  <div class="section-title">📊 准备进度</div>
+  <div class="progress-wrap">
+    <div class="progress-label"><span>待办清单完成度</span><span id="progress-text">0 / 29</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- ════════════ PANEL 4: WEATHER ════════════ -->
+<div id="panel-weather" class="panel">
+  <div class="edit-hint">✏️ 点击标签可删除，点击"+"添加新衣物</div>
+
+  <div class="weather-grid">
+    <div class="weather-card">
+      <div class="dest">🇲🇾 马来西亚（槟城 · 吉隆坡 · 仙本那）</div>
+      <div class="climate" contenteditable="true">热带气候，25-33℃，高温高湿，午后多雷阵雨，偶有短时暴雨</div>
+      <div style="margin-bottom:8px;font-size:0.82rem;font-weight:700;color:var(--muted);">核心衣物</div>
+      <div class="clothing-list" id="my-clothes">
+        <span class="clothing-tag" onclick="removeTag(this)">短袖T恤</span>
+        <span class="clothing-tag" onclick="removeTag(this)">短裤</span>
+        <span class="clothing-tag" onclick="removeTag(this)">薄长裤</span>
+        <span class="clothing-tag" onclick="removeTag(this)">连衣裙</span>
+        <span class="clothing-tag" onclick="removeTag(this)">长袖薄外套</span>
+        <span class="clothing-tag" onclick="removeTag(this)">遮阳帽</span>
+        <span class="clothing-tag" onclick="removeTag(this)">墨镜</span>
+        <span class="clothing-tag" onclick="removeTag(this)">SPF50+防晒霜</span>
+        <span class="clothing-tag" onclick="removeTag(this)">雨具</span>
+        <span class="clothing-tag" onclick="removeTag(this)">防水袋</span>
+        <span class="clothing-tag" onclick="removeTag(this)">水母衣</span>
+        <span class="clothing-tag" onclick="removeTag(this)">溯溪鞋</span>
+        <button class="add-btn" onclick="addTag('my-clothes','sea')">＋ 添加</button>
+      </div>
+    </div>
+
+    <div class="weather-card">
+      <div class="dest">⛰️ 四姑娘山</div>
+      <div class="climate" contenteditable="true">高原气候，5-18℃，昼夜温差大，白天晴好，早晚偏冷，偶有小雨，高山杜鹃盛开</div>
+      <div style="margin-bottom:8px;font-size:0.82rem;font-weight:700;color:var(--muted);">三层穿搭方案</div>
+      <div class="clothing-list" id="mt-clothes">
+        <span class="clothing-tag mountain" onclick="removeTag(this)">速干长袖（内层）</span>
+        <span class="clothing-tag mountain" onclick="removeTag(this)">抓绒衣（中层）</span>
+        <span class="clothing-tag mountain" onclick="removeTag(this)">防风冲锋衣（外层）</span>
+        <span class="clothing-tag mountain" onclick="removeTag(this)">保暖裤</span>
+        <span class="clothing-tag mountain" onclick="removeTag(this)">宽松长裤</span>
+        <span class="clothing-tag mountain" onclick="removeTag(this)">登山鞋</span>
+        <span class="clothing-tag mountain" onclick="removeTag(this)">遮阳帽</span>
+        <span class="clothing-tag mountain" onclick="removeTag(this)">墨镜</span>
+        <span class="clothing-tag mountain" onclick="removeTag(this)">手套</span>
+        <span class="clothing-tag mountain" onclick="removeTag(this)">防晒霜</span>
+        <span class="clothing-tag mountain" onclick="removeTag(this)">润唇膏</span>
+        <button class="add-btn" onclick="addTag('mt-clothes','mountain')">＋ 添加</button>
+      </div>
+    </div>
+
+    <div class="weather-card">
+      <div class="dest">🏙️ 成都 · 常州</div>
+      <div class="climate" contenteditable="true">亚热带气候，20-30℃，天气舒适，偶有微风，极少降雨</div>
+      <div style="margin-bottom:8px;font-size:0.82rem;font-weight:700;color:var(--muted);">日常穿搭</div>
+      <div class="clothing-list" id="cd-clothes">
+        <span class="clothing-tag neutral" onclick="removeTag(this)">短袖</span>
+        <span class="clothing-tag neutral" onclick="removeTag(this)">薄衬衫</span>
+        <span class="clothing-tag neutral" onclick="removeTag(this)">半身裙</span>
+        <span class="clothing-tag neutral" onclick="removeTag(this)">休闲裤</span>
+        <span class="clothing-tag neutral" onclick="removeTag(this)">薄外套</span>
+        <span class="clothing-tag neutral" onclick="removeTag(this)">休闲鞋</span>
+        <span class="clothing-tag neutral" onclick="removeTag(this)">运动鞋</span>
+        <button class="add-btn" onclick="addTag('cd-clothes','neutral')">＋ 添加</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════ PANEL 5: BUDGET ════════════ -->
+<div id="panel-budget" class="panel">
+  <div class="edit-hint">✏️ 点击金额数字可直接修改，汇总自动计算</div>
+
+  <div class="budget-wrap">
+    <div class="budget-header">
+      <h3>💰 预算分析 — 两人出行总费用</h3>
+    </div>
+    <table class="budget-table">
+      <thead>
+        <tr>
+          <th style="width:100px">类别</th>
+          <th>具体项目</th>
+          <th style="width:140px">预测费用（2人）</th>
+          <th>备注说明</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="cat-label" rowspan="7">✈️ 交通</td>
+          <td contenteditable="true">上海飞槟城机票</td>
+          <td class="amount"><input type="number" value="1660" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">5.8出发，上海浦东机场</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">槟城飞吉隆坡机票</td>
+          <td class="amount"><input type="number" value="656" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">5.10出发</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">吉隆坡飞仙本那机票</td>
+          <td class="amount"><input type="number" value="1108" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">5.12出发</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">仙本那飞吉隆坡机票</td>
+          <td class="amount"><input type="number" value="1500" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">5.15出发</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">吉隆坡飞成都机票</td>
+          <td class="amount"><input type="number" value="2520" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">5.15出发</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">成都飞常州机票</td>
+          <td class="amount"><input type="number" value="967" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">1人可使用凤凰知音卡兑换一张</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">成都租车 + 打车费合计</td>
+          <td class="amount"><input type="number" value="1850" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">租车¥850（宝马3系）+ 全场打车¥1000</td>
+        </tr>
+        <tr>
+          <td class="cat-label" rowspan="5">🏨 住宿</td>
+          <td contenteditable="true">上海酒店 · 1晚</td>
+          <td class="amount"><input type="number" value="400" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">按全季计算</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">槟城酒店 · 2晚</td>
+          <td class="amount"><input type="number" value="800" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">按400元/晚</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">吉隆坡酒店 · 2晚</td>
+          <td class="amount"><input type="number" value="1000" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">按500元/晚</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">仙本那酒店 · 3晚</td>
+          <td class="amount"><input type="number" value="1350" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">按450元/晚</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">成都+四姑娘山酒店 · 3晚</td>
+          <td class="amount"><input type="number" value="800" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">按400元/晚估算</td>
+        </tr>
+        <tr>
+          <td class="cat-label" rowspan="3">🍜 餐食</td>
+          <td contenteditable="true">马来西亚餐食（10天）</td>
+          <td class="amount"><input type="number" value="4000" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">按400元/日（含海鲜）</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">成都/四姑娘山餐食（2天）</td>
+          <td class="amount"><input type="number" value="800" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">按400元/日（含火锅）</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">纪念品礼物</td>
+          <td class="amount"><input type="number" value="500" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">综合预算</td>
+        </tr>
+        <tr>
+          <td class="cat-label" rowspan="3">🎫 门票</td>
+          <td contenteditable="true">槟城门票（升旗山等）</td>
+          <td class="amount"><input type="number" value="188" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">升旗山门票</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">仙本那跳岛（2天）</td>
+          <td class="amount"><input type="number" value="1300" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">跳岛两日价格</td>
+        </tr>
+        <tr>
+          <td contenteditable="true">四姑娘山门票（双桥沟+长坪沟）</td>
+          <td class="amount"><input type="number" value="480" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">含观光车费用</td>
+        </tr>
+        <tr>
+          <td class="cat-label">📦 日用品</td>
+          <td contenteditable="true">综合准备项（防晒、手机卡、药品等）</td>
+          <td class="amount"><input type="number" value="500" onchange="calcTotal()" min="0"> 元</td>
+          <td class="budget-note" contenteditable="true">含防晒、手机卡、常备药</td>
+        </tr>
+        <tr class="budget-total-row">
+          <td colspan="2" style="font-weight:800;font-size:1rem;">💰 合计（不含水屋升级）</td>
+          <td class="amount total-num" id="budget-total">¥22,379</td>
+          <td class="budget-note" contenteditable="true">水屋升级可选：+1500~2500元</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="budget-summary">
+      <div style="font-size:0.82rem;font-weight:700;color:var(--muted);margin-bottom:12px;">人均预算区间参考</div>
+      <div class="budget-summary-grid">
+        <div class="budget-stat"><div class="num">6800-8000</div><div class="lbl">元 交通费用</div></div>
+        <div class="budget-stat"><div class="num">3300-4600</div><div class="lbl">元 住宿费用</div></div>
+        <div class="budget-stat"><div class="num">1800-2500</div><div class="lbl">元 餐饮费用</div></div>
+        <div class="budget-stat"><div class="num">1300-1900</div><div class="lbl">元 门票体验</div></div>
+        <div class="budget-stat"><div class="num">800-1200</div><div class="lbl">元 其他费用</div></div>
+        <div class="budget-stat"><div class="num" style="color:var(--nio-blue)">14000-18200</div><div class="lbl">元/人 总计</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VERSION MANAGER FAB -->
+<div id="ver-toast" class="ver-toast"></div>
+<div class="ver-fab">
+  <div id="ver-panel" class="ver-panel">
+    <div class="ver-panel-header">
+      <span>💾 版本管理 <small id="ver-slot-label" style="font-weight:400;opacity:.8"></small></span>
+      <button class="ver-save-btn" onclick="verSave()">保存当前版本</button>
+    </div>
+    <div class="ver-list" id="ver-list">
+      <div class="ver-empty">暂无保存版本<br><small>编辑内容后点击「保存当前版本」</small></div>
+    </div>
+    <div class="ver-count" id="ver-count"></div>
+  </div>
+  <button class="ver-btn-main" onclick="verToggle()" title="版本管理">💾</button>
+</div>
+
+<script>
+// ── Tab switching ──
+function switchTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Day card toggle ──
+function toggleDay(header) {
+  header.parentElement.classList.toggle('open');
+}
+
+// ── Checkbox with strike-through ──
+function toggleCheck(cb) {
+  cb.nextElementSibling.classList.toggle('checked', cb.checked);
+  updateProgress();
+}
+function updateProgress() {
+  const all = document.querySelectorAll('#panel-notes input[type=checkbox]');
+  const done = document.querySelectorAll('#panel-notes input[type=checkbox]:checked');
+  const pct = Math.round(done.length / all.length * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = done.length + ' / ' + all.length;
+}
+
+// ── Clothing tag remove ──
+function removeTag(el) {
+  if(confirm('删除「' + el.textContent + '」？')) el.remove();
+}
+
+// ── Add clothing tag ──
+function addTag(containerId, type) {
+  const name = prompt('输入衣物名称：');
+  if (!name) return;
+  const container = document.getElementById(containerId);
+  const btn = container.querySelector('.add-btn');
+  const tag = document.createElement('span');
+  tag.className = 'clothing-tag' + (type !== 'sea' ? ' ' + type : '');
+  tag.textContent = name;
+  tag.onclick = function(){ removeTag(this); };
+  container.insertBefore(tag, btn);
+}
+
+// ── Budget auto-calc ──
+function calcTotal() {
+  const inputs = document.querySelectorAll('.budget-table input[type=number]');
+  let total = 0;
+  inputs.forEach(i => total += parseFloat(i.value) || 0);
+  document.getElementById('budget-total').textContent = '¥' + total.toLocaleString('zh-CN');
+}
+
+// ══════════════════════════════════════════
+// ── VERSION MANAGER (最多5个版本，localStorage）──
+// ══════════════════════════════════════════
+const VER_KEY = 'travel_plan_versions';
+const MAX_VER = 5;
+
+function verToggle() {
+  const p = document.getElementById('ver-panel');
+  p.classList.toggle('open');
+  if (p.classList.contains('open')) verRenderList();
+}
+
+// Close panel when clicking outside
+document.addEventListener('click', e => {
+  const fab = document.querySelector('.ver-fab');
+  if (!fab.contains(e.target)) document.getElementById('ver-panel').classList.remove('open');
+});
+
+function verCollect() {
+  // 1. contenteditable elements (by index)
+  const editables = Array.from(document.querySelectorAll('[contenteditable="true"]'))
+    .map(el => el.innerHTML);
+
+  // 2. number inputs (by index)
+  const numbers = Array.from(document.querySelectorAll('input[type="number"]'))
+    .map(el => el.value);
+
+  // 3. checkboxes (by id)
+  const checkboxes = {};
+  document.querySelectorAll('input[type="checkbox"][id]').forEach(cb => {
+    checkboxes[cb.id] = cb.checked;
+  });
+
+  // 4. clothing lists (by container id) — innerHTML preserves user-added tags
+  const clothingLists = {};
+  ['my-clothes', 'mt-clothes', 'cd-clothes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) clothingLists[id] = el.innerHTML;
+  });
+
+  return { editables, numbers, checkboxes, clothingLists };
+}
+
+function verApply(data) {
+  // 1. contenteditable
+  const edEls = document.querySelectorAll('[contenteditable="true"]');
+  data.editables.forEach((html, i) => { if (edEls[i]) edEls[i].innerHTML = html; });
+
+  // 2. number inputs
+  const numEls = document.querySelectorAll('input[type="number"]');
+  data.numbers.forEach((val, i) => { if (numEls[i]) { numEls[i].value = val; } });
+  calcTotal();
+
+  // 3. checkboxes
+  Object.entries(data.checkboxes).forEach(([id, checked]) => {
+    const cb = document.getElementById(id);
+    if (cb) { cb.checked = checked; cb.nextElementSibling.classList.toggle('checked', checked); }
+  });
+  updateProgress();
+
+  // 4. clothing lists — rebuild with event handlers
+  Object.entries(data.clothingLists).forEach(([id, html]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.innerHTML = html;
+    // re-bind remove events on tags (add-btn is restored too)
+    el.querySelectorAll('.clothing-tag').forEach(tag => {
+      tag.onclick = function() { removeTag(this); };
+    });
+    const btn = el.querySelector('.add-btn');
+    if (btn) {
+      const type = id === 'mt-clothes' ? 'mountain' : id === 'cd-clothes' ? 'neutral' : 'sea';
+      btn.onclick = function() { addTag(id, type); };
+    }
+  });
+}
+
+function verLoad() {
+  try { return JSON.parse(localStorage.getItem(VER_KEY) || '[]'); }
+  catch { return []; }
+}
+function verStore(list) { localStorage.setItem(VER_KEY, JSON.stringify(list)); }
+
+function verSave() {
+  let list = verLoad();
+  const now = new Date();
+  const label = now.toLocaleDateString('zh-CN') + ' ' + now.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  // ask for optional name
+  const custom = prompt(`为这个版本起一个名字：（留空则使用时间）`, '');
+  const name = (custom && custom.trim()) ? custom.trim() : ('版本 ' + (list.length + 1));
+  const entry = { id: now.getTime(), name, time: label, data: verCollect() };
+
+  if (list.length >= MAX_VER) {
+    // remove oldest (index 0)
+    list.shift();
+    verToast('已替换最旧版本（保留最新5个）');
+  }
+  list.push(entry);
+  verStore(list);
+  verRenderList();
+  verToast('✓ 已保存：' + name);
+}
+
+function verDelete(id) {
+  if (!confirm('确定删除这个版本？')) return;
+  let list = verLoad().filter(v => v.id !== id);
+  verStore(list);
+  verRenderList();
+  verToast('已删除该版本');
+}
+
+function verRestore(id) {
+  const entry = verLoad().find(v => v.id === id);
+  if (!entry) return;
+  if (!confirm('恢复「' + entry.name + '」？当前未保存的修改将丢失。')) return;
+  verApply(entry.data);
+  document.getElementById('ver-panel').classList.remove('open');
+  verToast('✓ 已恢复：' + entry.name);
+}
+
+function verRenderList() {
+  const list = verLoad();
+  const container = document.getElementById('ver-list');
+  const count = document.getElementById('ver-count');
+  const slot = document.getElementById('ver-slot-label');
+  slot.textContent = '(' + list.length + '/' + MAX_VER + ')';
+  count.textContent = list.length > 0 ? '点击「恢复」可还原任意历史版本' : '';
+
+  if (!list.length) {
+    container.innerHTML = '<div class="ver-empty">暂无保存版本<br><small>编辑内容后点击「保存当前版本」</small></div>';
+    return;
+  }
+  container.innerHTML = list.slice().reverse().map(v => `
+    <div class="ver-item">
+      <div class="ver-item-info">
+        <div class="ver-item-name">${escHtml(v.name)}</div>
+        <div class="ver-item-time">${v.time}</div>
+      </div>
+      <div class="ver-actions">
+        <button class="ver-restore-btn" onclick="verRestore(${v.id})">恢复</button>
+        <button class="ver-del-btn" onclick="verDelete(${v.id})">删</button>
+      </div>
+    </div>`).join('');
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+let _toastTimer;
+function verToast(msg) {
+  const t = document.getElementById('ver-toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// init
+calcTotal();
+updateProgress();
+verRenderList();
+</script>
+</body>
+</html>
